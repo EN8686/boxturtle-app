@@ -1,0 +1,1100 @@
+<title>箱龜繁殖手帳</title>
+<style>
+/* ============ tokens ============ */
+/* Bybit 配色：固定深色，不跟系統淺色（Bybit 的世界觀就是深色） */
+:root, :root[data-theme="dark"], :root[data-theme="light"]{
+  color-scheme: dark;
+  --bg:#0b0e11;
+  --surface:#17181e;
+  --surface2:#1f2128;
+  --ink:#f4f4f6;
+  --ink2:#adb1b8;
+  --ink3:#71757a;
+  --line:#25272e;
+  --line2:#33363e;
+  --accent:#f7a600;
+  --accent-deep:#ffc94d;
+  --accent-soft:#3a2e0d;
+  --accent-softer:#211d10;
+  --moss:#20b26c;
+  --moss-soft:#12281d;
+  --female:#f06e99;
+  --female-soft:#2e1a22;
+  --male:#4f8fdd;
+  --male-soft:#16222f;
+  --danger:#ef454a;
+  --danger-soft:#2e181a;
+  --good:#20b26c;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 28px -14px rgba(0,0,0,.6);
+  --sheet-shadow:0 -8px 40px rgba(0,0,0,.65);
+}
+
+/* ============ base ============ */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  font-size:15px;
+  line-height:1.55;
+  overscroll-behavior-y:none;
+}
+#shell{max-width:600px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{
+  font:inherit;font-size:16px;color:var(--ink);
+  background:var(--surface);border:1px solid var(--line2);border-radius:8px;
+  padding:10px 12px;width:100%;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+textarea{resize:vertical;min-height:64px}
+::placeholder{color:var(--ink3)}
+h1,h2,h3{margin:0;text-wrap:balance}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
+/* ============ header ============ */
+.view-head{padding:20px 2px 4px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.view-head .kicker{font-size:12px;letter-spacing:.14em;color:var(--accent);font-weight:600;text-transform:uppercase}
+.view-head h1{font-size:26px;font-weight:700;letter-spacing:.01em}
+.add-btn{
+  flex:none;width:40px;height:40px;border-radius:8px;
+  background:var(--accent);color:#0b0e11;font-size:24px;font-weight:600;line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow);
+}
+.add-btn:active{transform:scale(.94)}
+
+/* ============ cards ============ */
+.section-label{font-size:12.5px;font-weight:600;letter-spacing:.08em;color:var(--ink3);margin:22px 2px 8px;display:flex;align-items:center;gap:8px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.card{
+  background:var(--surface);border-radius:10px;
+  padding:13px 14px;margin-bottom:10px;box-shadow:var(--shadow);
+}
+.card.tappable{cursor:pointer}
+.card.tappable:active{background:var(--surface2)}
+.card-row{display:flex;gap:12px;align-items:center}
+.card-title{font-weight:650;font-size:16px}
+.card-sub{font-size:13px;color:var(--ink2)}
+.thumb{
+  flex:none;width:56px;height:56px;border-radius:8px;object-fit:cover;
+  background:var(--surface2);
+  display:flex;align-items:center;justify-content:center;color:var(--ink3);
+}
+.thumb.lg{width:72px;height:72px}
+.thumb svg{
+  width:26px;height:26px;stroke:currentColor;fill:none;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;
+}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:4px;
+  background:var(--surface2);color:var(--ink2);
+  font-variant-numeric:tabular-nums;
+}
+.chip.egg{background:var(--accent-soft);color:var(--accent-deep)}
+.chip.fert{background:var(--moss-soft);color:var(--moss)}
+.chip.warn{background:var(--danger-soft);color:var(--danger)}
+.chip.live{background:var(--accent-soft);color:var(--accent-deep)}
+.chip.f{background:var(--female-soft);color:var(--female)}
+.chip.m{background:var(--male-soft);color:var(--male)}
+.chip.neutral{background:var(--surface2);color:var(--ink2)}
+.chip.good{background:var(--moss-soft);color:var(--moss)}
+
+/* progress meter */
+.meter{height:6px;border-radius:99px;background:var(--surface2);overflow:hidden;margin-top:10px}
+.meter>i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.meter>i.moss{background:var(--moss)}
+
+/* stat tiles */
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.tiles.two{grid-template-columns:repeat(2,1fr)}
+.tile{
+  background:var(--surface);border-radius:10px;
+  padding:12px 10px 10px;text-align:center;box-shadow:var(--shadow);
+}
+.tile b{
+  display:block;font-size:24px;font-weight:700;letter-spacing:-.01em;
+  font-family:ui-rounded,-apple-system,"PingFang TC",sans-serif;
+  color:var(--ink);line-height:1.2;
+}
+.tile b small{font-size:13px;font-weight:600;color:var(--ink3)}
+.tile span{font-size:12px;color:var(--ink2);font-weight:500}
+.tile.hero b{color:var(--accent-deep)}
+
+/* empty & banner */
+.empty{
+  text-align:center;padding:36px 20px;color:var(--ink2);
+  background:var(--surface);border:1px dashed var(--line2);border-radius:16px;margin-top:12px;
+}
+.empty .big{font-size:34px;margin-bottom:6px}
+.empty h3{font-size:16px;color:var(--ink);margin-bottom:4px}
+.empty p{margin:0 0 14px;font-size:13.5px}
+.banner{
+  display:flex;gap:10px;align-items:center;
+  background:var(--accent-softer);border:1px solid var(--accent-soft);
+  border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px;color:var(--accent-deep);
+}
+.banner button{font-weight:650;color:var(--accent);flex:none;padding:4px 8px}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border-radius:8px;padding:10px 16px;font-weight:650;font-size:15px;
+  background:var(--accent);color:#0b0e11;
+}
+.btn.ghost{background:var(--surface2);color:var(--ink)}
+.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.btn.small{padding:7px 12px;font-size:13.5px;border-radius:6px}
+.btn:active{transform:scale(.97)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* ============ bottom nav ============ */
+nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;
+  background:color-mix(in srgb,var(--surface) 88%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+  padding:6px 0 calc(6px + env(safe-area-inset-bottom));
+}
+nav .inner{max-width:600px;margin:0 auto;display:flex}
+nav button{
+  flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 0 2px;color:var(--ink3);font-size:10.5px;font-weight:600;letter-spacing:.03em;
+}
+nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav button.active{color:var(--accent)}
+nav button.active svg{stroke-width:2.1}
+
+/* ============ sheet ============ */
+.backdrop{
+  position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:fadein .18s ease;
+}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.sheet{
+  width:100%;max-width:600px;max-height:92dvh;display:flex;flex-direction:column;
+  background:var(--bg);border-radius:16px 16px 0 0;box-shadow:var(--sheet-shadow);
+  animation:slideup .24s cubic-bezier(.2,.9,.3,1);
+}
+@keyframes slideup{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-head{
+  flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 10px;border-bottom:1px solid var(--line);
+}
+.sheet-head h2{font-size:17px;font-weight:700}
+.sheet-head button{font-size:15px;font-weight:600;color:var(--accent);padding:4px 6px}
+.sheet-head button.cancel{color:var(--ink2);font-weight:500}
+.sheet-body{overflow-y:auto;padding:16px 16px calc(24px + env(safe-area-inset-bottom))}
+
+/* form */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.field .hint{font-size:12px;color:var(--ink3);margin-top:4px}
+.field-row{display:flex;gap:10px}
+.field-row .field{flex:1}
+.seg{display:flex;background:var(--surface2);border-radius:8px;padding:3px;gap:3px}
+.seg button{
+  flex:1;padding:8px 4px;border-radius:6px;font-size:14px;font-weight:600;color:var(--ink2);
+}
+.seg button.on{background:var(--surface);color:var(--accent-deep);box-shadow:var(--shadow)}
+.photo-box{display:flex;align-items:center;gap:12px}
+.photo-box img{width:76px;height:76px;border-radius:12px;object-fit:cover;border:1px solid var(--line)}
+.photo-box .ph{
+  width:76px;height:76px;border-radius:12px;border:1px dashed var(--line2);
+  display:flex;align-items:center;justify-content:center;color:var(--ink3);font-size:11px;
+  background:var(--surface);
+}
+.sale-box{border:1px solid var(--accent-soft);background:var(--accent-softer);border-radius:12px;padding:12px 12px 2px;margin-bottom:14px}
+
+/* growth log */
+.growth-item{
+  display:flex;align-items:baseline;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);
+  font-size:14px;font-variant-numeric:tabular-nums;
+}
+.growth-item .d{color:var(--ink2);flex:none;width:76px}
+.growth-item .w{font-weight:650;flex:none}
+.growth-item .n{color:var(--ink2);flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.growth-item button{color:var(--ink3);font-size:15px;padding:0 4px;flex:none}
+.growth-add{display:flex;gap:6px;margin-top:10px}
+.growth-add input{padding:8px 8px;font-size:15px}
+.growth-add .gi-d{flex:1.3}.growth-add .gi-w{flex:.9}.growth-add .gi-n{flex:1.2}
+.spark{width:100%;height:64px;margin-top:8px}
+
+/* stats view */
+.bar-row{display:flex;align-items:center;gap:10px;margin:9px 0;font-variant-numeric:tabular-nums}
+.bar-row .lab{flex:none;width:44px;font-size:13px;font-weight:600;color:var(--ink2)}
+.bar-row .track{flex:1;height:20px;border-radius:6px;background:var(--surface2);overflow:hidden;position:relative}
+.bar-row .track>i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--accent);min-width:2px}
+.bar-row .track>i.moss{background:var(--moss)}
+.bar-row .val{flex:none;min-width:64px;text-align:right;font-size:13px;font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:var(--ink3);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line2)}
+td{padding:8px;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right}
+.table-wrap{overflow-x:auto;background:var(--surface);border-radius:10px;padding:4px 8px;box-shadow:var(--shadow)}
+
+/* dialog + toast */
+.dialog{
+  position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.55);animation:fadein .15s ease;padding:24px;
+}
+.dialog .box{
+  background:var(--bg);border-radius:16px;padding:20px;max-width:320px;width:100%;
+  box-shadow:var(--sheet-shadow);text-align:center;
+}
+.dialog .box p{margin:0 0 16px;font-size:15px}
+.dialog .box .btn{flex:1}
+#toast{
+  position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  z-index:70;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;
+  padding:9px 18px;border-radius:99px;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap;
+}
+#toast.show{opacity:1}
+
+.milestones{display:flex;gap:14px;margin-top:8px;font-size:12.5px;color:var(--ink2);flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.milestones b{color:var(--ink);font-weight:650}
+.milestones .miss{color:var(--ink3)}
+a{color:var(--accent)}
+</style>
+
+<div id="shell">
+  <main id="main"></main>
+  <nav>
+    <div class="inner" id="navbar"></div>
+  </nav>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,10));
+const todayStr = () => { const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const thisYear = () => new Date().getFullYear();
+function daysBetween(a,b){ if(!a||!b) return null; return Math.round((Date.parse(b)-Date.parse(a))/86400000); }
+function fmtD(d,forceYear){ if(!d) return "—"; const [y,m,dd]=d.split("-"); return (forceYear||+y!==thisYear()) ? `${y}/${+m}/${+dd}` : `${+m}/${+dd}`; }
+function fmtMoney(n){ return "NT$ "+Number(n||0).toLocaleString("zh-TW"); }
+function yearOf(d){ return d ? d.slice(0,4) : ""; }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function confirmBox(msg, okLabel="刪除"){
+  return new Promise(res=>{
+    const d=document.createElement("div");
+    d.className="dialog";
+    d.innerHTML=`<div class="box"><p>${esc(msg)}</p><div class="btn-row">
+      <button class="btn ghost" data-a="0">取消</button>
+      <button class="btn ${okLabel==="刪除"||okLabel==="清除"?"danger":""}" data-a="1">${esc(okLabel)}</button></div></div>`;
+    d.addEventListener("click",e=>{
+      const a=e.target.closest("[data-a]");
+      if(a){ d.remove(); res(a.dataset.a==="1"); }
+      else if(e.target===d){ d.remove(); res(false); }
+    });
+    document.body.appendChild(d);
+  });
+}
+
+/* ================= storage ================= */
+const DB_NAME="boxturtle-ledger";
+let S=null;
+function blankState(){ return { turtles:[], clutches:[], hatchlings:[], settings:{ lastExport:null, sampleLoaded:false } }; }
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>{ r.result.createObjectStore("kv"); };
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+}
+async function loadState(){
+  try{
+    const db=await openDB();
+    S=await new Promise((res,rej)=>{
+      const q=db.transaction("kv").objectStore("kv").get("state");
+      q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);
+    });
+  }catch(e){ console.warn("IndexedDB 讀取失敗",e); }
+  if(!S||!S.turtles) S=blankState();
+  if(!S.settings) S.settings={lastExport:null,sampleLoaded:false};
+}
+let _saveT=null;
+function save(){
+  clearTimeout(_saveT);
+  _saveT=setTimeout(async()=>{
+    try{
+      const db=await openDB();
+      db.transaction("kv","readwrite").objectStore("kv").put(S,"state");
+    }catch(e){ toast("⚠️ 儲存失敗"); console.error(e); }
+  },200);
+}
+function mutate(fn){ if(fn)fn(); save(); render(); }
+
+/* ================= lookups ================= */
+const turtleById = id => S.turtles.find(t=>t.id===id);
+const clutchById = id => S.clutches.find(c=>c.id===id);
+const tName = id => { const t=turtleById(id); return t?t.name:(id?"（已刪除）":"？"); };
+function pairLabel(c){
+  const f=tName(c.femaleId);
+  return c.maleId ? `${f} × ${tName(c.maleId)}` : `${f}（公龜不明）`;
+}
+function clutchLabel(c){ return `${tName(c.femaleId)} ${fmtD(c.layDate)} 下蛋`; }
+/* 平均孵化天數（依自己完成的紀錄；沒有就用 55 天） */
+function avgIncubDays(){
+  const done=S.clutches.filter(c=>c.layDate&&c.hatchDate).map(c=>daysBetween(c.layDate,c.hatchDate)).filter(n=>n>20&&n<150);
+  if(!done.length) return 55;
+  return Math.round(done.reduce((a,b)=>a+b,0)/done.length);
+}
+
+/* ================= icons ================= */
+const IC={
+  home:'<svg viewBox="0 0 24 24"><path d="M3.5 11 12 3.5l8.5 7.5"/><path d="M5.5 9.8V20.5h13V9.8"/><path d="M9.8 20.5v-5.5h4.4v5.5"/></svg>',
+  turtle:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="13.5" rx="5.6" ry="6.8"/><path d="M12 6.7v13.6M6.4 13.5h11.2"/><circle cx="12" cy="3.6" r="1.5"/><path d="M7 9.2 5 7.4M17 9.2l2-1.8M7 17.8 5 19.6M17 17.8l2 1.8"/></svg>',
+  egg:'<svg viewBox="0 0 24 24"><path d="M12 3.2c-3.6 0-6.4 4.9-6.4 9.2a6.4 6.4 0 0 0 12.8 0c0-4.3-2.8-9.2-6.4-9.2Z"/><path d="M8.4 13.4h1.8l1-2 1.6 3.4 1-1.4h1.8"/></svg>',
+  sprout:'<svg viewBox="0 0 24 24"><path d="M5.8 13.5a6.2 6.2 0 0 0 12.4 0"/><path d="M5.8 13.5l2.1-2 2 2 2.1-2 2 2 2.1-2 2.1 2"/><circle cx="12" cy="7" r="2.4"/><path d="M10.9 6.6h.01M13.1 6.6h.01" stroke-width="2.4"/></svg>',
+  chart:'<svg viewBox="0 0 24 24"><path d="M7.2 4.5v2.7M7.2 14.6v3M16.8 3.5v2.2M16.8 12.4v4.6"/><rect x="5.2" y="7.2" width="4" height="7.4" rx="1"/><rect x="14.8" y="5.7" width="4" height="6.7" rx="1"/><path d="M3.5 20.5h17"/></svg>',
+};
+
+/* ================= app shell ================= */
+const TABS=[
+  {id:"home",label:"總覽",icon:IC.home},
+  {id:"turtles",label:"種龜",icon:IC.turtle},
+  {id:"clutches",label:"繁殖",icon:IC.egg},
+  {id:"hatchlings",label:"龜苗",icon:IC.sprout},
+  {id:"stats",label:"統計",icon:IC.chart},
+];
+let tab="home";
+function renderNav(){
+  $("#navbar").innerHTML=TABS.map(t=>
+    `<button class="${tab===t.id?"active":""}" onclick="App.go('${t.id}')" aria-label="${t.label}">${t.icon}<span>${t.label}</span></button>`
+  ).join("");
+}
+function render(){
+  renderNav();
+  const m=$("#main");
+  if(tab==="home") m.innerHTML=vHome();
+  else if(tab==="turtles") m.innerHTML=vTurtles();
+  else if(tab==="clutches") m.innerHTML=vClutches();
+  else if(tab==="hatchlings") m.innerHTML=vHatchlings();
+  else m.innerHTML=vStats();
+}
+
+/* ================= views ================= */
+function head(kicker,title,addFn){
+  return `<div class="view-head">
+    <div><div class="kicker">${kicker}</div><h1>${title}</h1></div>
+    ${addFn?`<button class="add-btn" onclick="${addFn}" aria-label="新增">＋</button>`:""}
+  </div>`;
+}
+
+/* ---- 總覽 ---- */
+function vHome(){
+  const y=String(thisYear());
+  const yc=S.clutches.filter(c=>yearOf(c.layDate)===y);
+  const eggs=yc.reduce((a,c)=>a+(+c.eggCount||0),0);
+  const fert=yc.reduce((a,c)=>a+(c.fertileCount==null?0:+c.fertileCount),0);
+  const babies=S.hatchlings.filter(h=>yearOf(h.hatchDate)===y).length;
+  const hasData=S.turtles.length||S.clutches.length||S.hatchlings.length;
+
+  let html=head(`${y} 繁殖季`,"箱龜繁殖手帳");
+
+  if(!hasData){
+    html+=`<div class="empty">
+      <div class="big">🐢</div>
+      <h3>歡迎使用箱龜繁殖手帳</h3>
+      <p>把記事本裡的配對、下蛋、幾中幾、孵化與龜苗紀錄，通通搬進來。<br>可以先載入依你記事本整理的範例資料看看。</p>
+      <div class="btn-row">
+        <button class="btn" onclick="App.loadSample()">載入範例資料</button>
+        <button class="btn ghost" onclick="App.go('turtles')">從新增種龜開始</button>
+      </div>
+    </div>`;
+    return html;
+  }
+
+  html+=`<div class="tiles">
+    <div class="tile"><b>${yc.length}</b><span>今年窩數</span></div>
+    <div class="tile"><b>${eggs}</b><span>下蛋顆數</span></div>
+    <div class="tile"><b>${fert}</b><span>受精（中）</span></div>
+    <div class="tile hero"><b>${babies}</b><span>孵出龜苗</span></div>
+  </div>`;
+
+  /* 備份提醒 */
+  const last=S.settings.lastExport;
+  const stale=!last||daysBetween(last.slice(0,10),todayStr())>=7;
+  if(stale){
+    html+=`<div class="banner"><span>💾 ${last?`距上次備份已 ${daysBetween(last.slice(0,10),todayStr())} 天`:"還沒備份過資料"}，建議定期匯出以免遺失。</span><button onclick="App.exportData()">立即備份</button></div>`;
+  }
+
+  /* 孵化中 */
+  const incub=S.clutches.filter(c=>c.layDate&&!c.hatchDate).sort((a,b)=>a.layDate<b.layDate?-1:1);
+  if(incub.length){
+    const avg=avgIncubDays();
+    html+=`<div class="section-label">孵化中（平均約 ${avg} 天孵化）</div>`;
+    for(const c of incub){
+      const d=daysBetween(c.layDate,todayStr());
+      const eta=new Date(Date.parse(c.layDate)+avg*86400000);
+      const pct=Math.min(100,Math.round(d/avg*100));
+      html+=`<div class="card tappable" onclick="App.editClutch('${c.id}')">
+        <div class="card-title">${esc(pairLabel(c))}</div>
+        <div class="card-sub">${fmtD(c.layDate)} 下蛋 ・ 已孵 <b>${d}</b> 天 ・ 預計約 ${eta.getMonth()+1}/${eta.getDate()} 孵化</div>
+        <div class="chips">
+          <span class="chip egg">下 ${esc(c.eggCount)}</span>
+          ${c.fertileCount==null?`<span class="chip neutral">待照蛋</span>`:`<span class="chip fert">中 ${esc(c.fertileCount)}</span>`}
+          ${c.incubTemp?`<span class="chip neutral">${esc(c.incubTemp)}°C</span>`:""}
+        </div>
+        <div class="meter"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }
+  }
+
+  /* 待記錄里程碑 */
+  const need=S.hatchlings.filter(h=>h.status==="raising"&&h.hatchDate&&(!h.wakeDate||!h.firstFeedDate)&&daysBetween(h.hatchDate,todayStr())<=180);
+  if(need.length){
+    html+=`<div class="section-label">龜苗待記錄</div>`;
+    for(const h of need){
+      const miss=[!h.wakeDate?"睡醒":null,!h.firstFeedDate?"開食":null].filter(Boolean).join("、");
+      html+=`<div class="card tappable" onclick="App.editHatchling('${h.id}')">
+        <div class="card-row">
+          ${h.photo?`<img class="thumb" src="${h.photo}" alt="">`:`<div class="thumb">${IC.sprout}</div>`}
+          <div style="flex:1">
+            <div class="card-title">${esc(h.name)}</div>
+            <div class="card-sub">${fmtD(h.hatchDate)} 孵出 ・ 尚未記錄：${miss}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+  }
+
+  /* 最新繁殖紀錄 */
+  const recent=[...S.clutches].sort((a,b)=>a.layDate<b.layDate?1:-1).slice(0,3);
+  if(recent.length){
+    html+=`<div class="section-label">最新繁殖紀錄</div>`;
+    for(const c of recent) html+=clutchCard(c);
+  }
+  return html;
+}
+
+/* ---- 種龜 ---- */
+function sexChip(s){
+  return s==="F"?`<span class="chip f">♀ 母</span>`:s==="M"?`<span class="chip m">♂ 公</span>`:`<span class="chip neutral">性別未知</span>`;
+}
+function vTurtles(){
+  let html=head("種龜名冊","我的種龜","App.editTurtle()");
+  if(!S.turtles.length){
+    html+=`<div class="empty"><div class="big">🐢</div><h3>還沒有種龜</h3><p>先把每隻種龜建檔（名稱、性別、照片），之後的下蛋紀錄就能直接選配對。</p>
+    <button class="btn" onclick="App.editTurtle()">新增第一隻</button></div>`;
+    return html;
+  }
+  const order={F:0,M:1,U:2};
+  const list=[...S.turtles].sort((a,b)=>(order[a.sex]??2)-(order[b.sex]??2)||a.name.localeCompare(b.name,"zh-Hant"));
+  for(const t of list){
+    const asF=S.clutches.filter(c=>c.femaleId===t.id);
+    const asM=S.clutches.filter(c=>c.maleId===t.id);
+    const n=asF.length+asM.length;
+    html+=`<div class="card tappable" onclick="App.editTurtle('${t.id}')">
+      <div class="card-row">
+        ${t.photo?`<img class="thumb lg" src="${t.photo}" alt="${esc(t.name)}">`:`<div class="thumb lg">${IC.turtle}</div>`}
+        <div style="flex:1">
+          <div class="card-title">${esc(t.name)}</div>
+          <div class="card-sub">${t.birthYear?`${esc(t.birthYear)} 年生`:"出生年未填"}${t.notes?` ・ ${esc(t.notes)}`:""}</div>
+          <div class="chips">${sexChip(t.sex)}${n?`<span class="chip neutral">繁殖紀錄 ${n} 筆</span>`:""}</div>
+        </div>
+      </div>
+    </div>`;
+  }
+  return html;
+}
+
+/* ---- 繁殖 ---- */
+function clutchCard(c){
+  const days=c.hatchDate?daysBetween(c.layDate,c.hatchDate):(c.layDate?daysBetween(c.layDate,todayStr()):null);
+  const babies=S.hatchlings.filter(h=>h.clutchId===c.id).length;
+  return `<div class="card tappable" onclick="App.editClutch('${c.id}')">
+    <div class="card-title">${esc(pairLabel(c))}</div>
+    <div class="card-sub">${fmtD(c.layDate)} 下蛋${c.hatchDate?` → ${fmtD(c.hatchDate)} 孵化（${days} 天）`:c.layDate?` ・ 已孵 ${days} 天`:""}</div>
+    <div class="chips">
+      <span class="chip egg">下 ${esc(c.eggCount)}</span>
+      ${c.fertileCount==null?`<span class="chip neutral">待照蛋</span>`:`<span class="chip fert">中 ${esc(c.fertileCount)}</span>`}
+      ${c.incubTemp?`<span class="chip neutral">${esc(c.incubTemp)}°C</span>`:""}
+      ${!c.hatchDate&&c.layDate?`<span class="chip live">孵化中</span>`:""}
+      ${babies?`<span class="chip good">苗 ${babies}</span>`:""}
+    </div>
+    ${c.notes?`<div class="card-sub" style="margin-top:6px">${esc(c.notes)}</div>`:""}
+  </div>`;
+}
+function vClutches(){
+  let html=head("下蛋・孵化","繁殖紀錄","App.editClutch()");
+  if(!S.clutches.length){
+    html+=`<div class="empty"><div class="big">🥚</div><h3>還沒有繁殖紀錄</h3><p>記錄每一窩：配對、下蛋日期、下幾中幾、孵化溫度與孵化日。</p>
+    <button class="btn" onclick="App.editClutch()">新增紀錄</button></div>`;
+    return html;
+  }
+  const sorted=[...S.clutches].sort((a,b)=>(a.layDate||"")<(b.layDate||"")?1:-1);
+  let curYear="";
+  for(const c of sorted){
+    const y=yearOf(c.layDate)||"未填日期";
+    if(y!==curYear){
+      curYear=y;
+      const list=S.clutches.filter(x=>(yearOf(x.layDate)||"未填日期")===y);
+      const eggs=list.reduce((a,x)=>a+(+x.eggCount||0),0);
+      const fert=list.reduce((a,x)=>a+(x.fertileCount==null?0:+x.fertileCount),0);
+      html+=`<div class="section-label">${y} 年 ・ ${list.length} 窩 ・ 下 ${eggs} 中 ${fert}</div>`;
+    }
+    html+=clutchCard(c);
+  }
+  return html;
+}
+
+/* ---- 龜苗 ---- */
+function statusChip(h){
+  return h.status==="sold"?`<span class="chip egg">已售出</span>`
+    :h.status==="dead"?`<span class="chip warn">已折損</span>`
+    :`<span class="chip good">飼養中</span>`;
+}
+function hatchlingCard(h){
+  const g=(h.growth||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const lastW=g.length?g[g.length-1]:null;
+  return `<div class="card tappable" onclick="App.editHatchling('${h.id}')">
+    <div class="card-row">
+      ${h.photo?`<img class="thumb" src="${h.photo}" alt="${esc(h.name)}">`:`<div class="thumb">${IC.sprout}</div>`}
+      <div style="flex:1;min-width:0">
+        <div class="card-title" style="display:flex;gap:8px;align-items:center">${esc(h.name)} ${statusChip(h)}</div>
+        <div class="milestones">
+          <span>孵出 <b>${fmtD(h.hatchDate)}</b></span>
+          <span class="${h.wakeDate?"":"miss"}">睡醒 <b>${fmtD(h.wakeDate)}</b></span>
+          <span class="${h.firstFeedDate?"":"miss"}">開食 <b>${fmtD(h.firstFeedDate)}</b></span>
+          ${lastW?`<span>體重 <b>${esc(lastW.weight)}g</b></span>`:""}
+          ${h.status==="sold"&&h.salePrice?`<span>售 <b>${fmtMoney(h.salePrice)}</b></span>`:""}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function vHatchlings(){
+  let html=head("成長・售出","龜苗","App.editHatchling()");
+  if(!S.hatchlings.length){
+    html+=`<div class="empty"><div class="big">🌱</div><h3>還沒有龜苗紀錄</h3><p>記錄每隻苗的孵出、睡醒、開食日期，之後的體重成長與售出也記在這裡。</p>
+    <button class="btn" onclick="App.editHatchling()">新增龜苗</button></div>`;
+    return html;
+  }
+  /* group by clutch */
+  const groups=new Map();
+  for(const h of S.hatchlings){
+    const k=h.clutchId&&clutchById(h.clutchId)?h.clutchId:"_none";
+    if(!groups.has(k))groups.set(k,[]);
+    groups.get(k).push(h);
+  }
+  const keys=[...groups.keys()].sort((a,b)=>{
+    const ca=clutchById(a),cb=clutchById(b);
+    return ((cb&&cb.layDate)||"")<((ca&&ca.layDate)||"")?-1:1;
+  });
+  for(const k of keys){
+    const c=clutchById(k);
+    html+=`<div class="section-label">${c?esc(pairLabel(c))+" ・ "+fmtD(c.layDate)+" 下蛋":"未指定蛋窩"}</div>`;
+    const hs=groups.get(k).sort((a,b)=>(a.hatchDate||"")<(b.hatchDate||"")?-1:1);
+    for(const h of hs) html+=hatchlingCard(h);
+  }
+  return html;
+}
+
+/* ---- 統計 ---- */
+function vStats(){
+  let html=head("成績總覽","統計");
+  const cs=S.clutches;
+  const eggsAll=cs.reduce((a,c)=>a+(+c.eggCount||0),0);
+  const known=cs.filter(c=>c.fertileCount!=null);
+  const eggsKnown=known.reduce((a,c)=>a+(+c.eggCount||0),0);
+  const fertAll=known.reduce((a,c)=>a+(+c.fertileCount||0),0);
+  const rate=eggsKnown?Math.round(fertAll/eggsKnown*100):null;
+  const sold=S.hatchlings.filter(h=>h.status==="sold");
+  const revenue=sold.reduce((a,h)=>a+(+h.salePrice||0),0);
+
+  html+=`<div class="tiles">
+    <div class="tile"><b>${eggsAll}</b><span>總下蛋</span></div>
+    <div class="tile"><b>${fertAll}</b><span>總受精</span></div>
+    <div class="tile"><b>${rate==null?"—":rate+"<small>%</small>"}</b><span>受精率</span></div>
+    <div class="tile hero"><b>${S.hatchlings.length}</b><span>龜苗數</span></div>
+  </div>
+  <div class="tiles two" style="margin-top:8px">
+    <div class="tile"><b>${sold.length}</b><span>已售出</span></div>
+    <div class="tile hero"><b style="font-size:20px">${fmtMoney(revenue)}</b><span>售出總額</span></div>
+  </div>`;
+
+  /* 年度受精成績 */
+  const years=[...new Set(cs.filter(c=>c.layDate).map(c=>yearOf(c.layDate)))].sort();
+  if(years.length){
+    html+=`<div class="section-label">各年度：下蛋 vs 受精</div><div class="card">`;
+    const maxE=Math.max(...years.map(y=>cs.filter(c=>yearOf(c.layDate)===y).reduce((a,c)=>a+(+c.eggCount||0),0)),1);
+    for(const y of years){
+      const list=cs.filter(c=>yearOf(c.layDate)===y);
+      const e=list.reduce((a,c)=>a+(+c.eggCount||0),0);
+      const f=list.reduce((a,c)=>a+(c.fertileCount==null?0:+c.fertileCount),0);
+      html+=`<div class="bar-row"><span class="lab">${y}</span>
+        <span class="track"><i style="width:${e/maxE*100}%;opacity:.35"></i><i class="moss" style="width:${f/maxE*100}%"></i></span>
+        <span class="val">下${e} 中${f}</span></div>`;
+    }
+    html+=`<div class="card-sub" style="margin-top:4px">綠色＝受精數，淡黃＝下蛋總數</div></div>`;
+  }
+
+  /* 年度售出金額 */
+  const saleYears=[...new Set(sold.filter(h=>h.saleDate).map(h=>yearOf(h.saleDate)))].sort();
+  if(sold.length){
+    html+=`<div class="section-label">年度售出金額</div><div class="card">`;
+    if(saleYears.length){
+      const sums=saleYears.map(y=>sold.filter(h=>yearOf(h.saleDate)===y).reduce((a,h)=>a+(+h.salePrice||0),0));
+      const mx=Math.max(...sums,1);
+      saleYears.forEach((y,i)=>{
+        html+=`<div class="bar-row"><span class="lab">${y}</span>
+          <span class="track"><i style="width:${sums[i]/mx*100}%"></i></span>
+          <span class="val">${fmtMoney(sums[i])}</span></div>`;
+      });
+    }
+    const noDate=sold.filter(h=>!h.saleDate);
+    if(noDate.length) html+=`<div class="card-sub">另有 ${noDate.length} 筆未填售出日期</div>`;
+    html+=`</div>`;
+
+    html+=`<div class="section-label">售出明細（均價 ${sold.length?fmtMoney(Math.round(revenue/sold.length)):"—"}）</div>
+    <div class="table-wrap"><table>
+      <tr><th>龜苗</th><th>日期</th><th class="num">售價</th><th>買家/備註</th></tr>
+      ${sold.slice().sort((a,b)=>(a.saleDate||"")<(b.saleDate||"")?1:-1).map(h=>
+        `<tr><td>${esc(h.name)}</td><td>${fmtD(h.saleDate,true)}</td><td class="num">${h.salePrice?fmtMoney(h.salePrice):"—"}</td><td>${esc(h.saleBuyer||"")}</td></tr>`
+      ).join("")}
+    </table></div>`;
+  }
+
+  /* 配對成績 */
+  const pairs=new Map();
+  for(const c of cs){
+    const k=(c.femaleId||"")+"|"+(c.maleId||"");
+    if(!pairs.has(k))pairs.set(k,{label:pairLabel(c),n:0,e:0,f:0,fk:0});
+    const p=pairs.get(k);
+    p.n++; p.e+=+c.eggCount||0;
+    if(c.fertileCount!=null){ p.f+=+c.fertileCount; p.fk+=+c.eggCount||0; }
+  }
+  if(pairs.size){
+    html+=`<div class="section-label">配對成績</div>
+    <div class="table-wrap"><table>
+      <tr><th>配對</th><th class="num">窩</th><th class="num">下</th><th class="num">中</th><th class="num">受精率</th></tr>
+      ${[...pairs.values()].sort((a,b)=>b.e-a.e).map(p=>
+        `<tr><td>${esc(p.label)}</td><td class="num">${p.n}</td><td class="num">${p.e}</td><td class="num">${p.f}</td><td class="num">${p.fk?Math.round(p.f/p.fk*100)+"%":"—"}</td></tr>`
+      ).join("")}
+    </table></div>`;
+  }
+
+  /* 備份 */
+  html+=`<div class="section-label">資料備份</div>
+  <div class="card">
+    <p class="card-sub" style="margin:2px 0 12px">資料只存在這支手機的瀏覽器裡。建議每週匯出一次備份檔，換手機或清除瀏覽資料前一定要先匯出。${S.settings.lastExport?`<br>上次備份：${esc(S.settings.lastExport.slice(0,10))}`:""}</p>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn small" onclick="App.exportData()">匯出備份</button>
+      <button class="btn small ghost" onclick="App.importData()">匯入備份</button>
+      ${S.settings.sampleLoaded?`<button class="btn small danger" onclick="App.clearSample()">清除範例資料</button>`:(S.turtles.length?"":`<button class="btn small ghost" onclick="App.loadSample()">載入範例資料</button>`)}
+    </div>
+  </div>`;
+  return html;
+}
+
+/* ================= sheet ================= */
+let sheetEl=null;
+function openSheet(title,bodyHTML,onSave,opts={}){
+  closeSheet();
+  sheetEl=document.createElement("div");
+  sheetEl.className="backdrop";
+  sheetEl.innerHTML=`<div class="sheet">
+    <div class="sheet-head">
+      <button class="cancel" onclick="App.closeSheet()">取消</button>
+      <h2>${esc(title)}</h2>
+      <button id="sheetSave">${esc(opts.saveLabel||"儲存")}</button>
+    </div>
+    <div class="sheet-body">${bodyHTML}</div>
+  </div>`;
+  sheetEl.addEventListener("click",e=>{ if(e.target===sheetEl) closeSheet(); });
+  document.body.appendChild(sheetEl);
+  $("#sheetSave").onclick=()=>{ if(onSave()!==false){ closeSheet(); } };
+}
+function closeSheet(){ if(sheetEl){ sheetEl.remove(); sheetEl=null; pendingPhoto=undefined; } }
+
+/* segmented control helper */
+function segHTML(id,options,value){
+  return `<div class="seg" id="${id}">${options.map(o=>
+    `<button type="button" data-v="${o.v}" class="${o.v===value?"on":""}" onclick="App.segPick('${id}',this)">${esc(o.l)}</button>`).join("")}</div>`;
+}
+function segVal(id){ const on=document.querySelector(`#${id} button.on`); return on?on.dataset.v:null; }
+
+/* photo */
+let pendingPhoto; /* undefined=不變, null=移除, string=新照片 */
+function photoHTML(current){
+  return `<div class="field"><label>照片</label>
+    <div class="photo-box">
+      <span id="photoPrev">${current?`<img src="${current}" alt="照片">`:`<div class="ph">尚無照片</div>`}</span>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button type="button" class="btn small ghost" onclick="document.getElementById('photoInput').click()">選擇照片</button>
+        <button type="button" class="btn small ghost" onclick="App.removePhoto()">移除照片</button>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="App.photoPicked(this)">
+    </div></div>`;
+}
+function compressImage(file,max=900){
+  return new Promise((res,rej)=>{
+    const url=URL.createObjectURL(file);
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+        const c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.naturalWidth*sc));
+        c.height=Math.max(1,Math.round(img.naturalHeight*sc));
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.8));
+      }catch(e){rej(e);}
+      finally{URL.revokeObjectURL(url);}
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("圖片讀取失敗"));};
+    img.src=url;
+  });
+}
+
+/* ================= forms ================= */
+function fld(label,inner,hint){
+  return `<div class="field"><label>${label}</label>${inner}${hint?`<div class="hint">${hint}</div>`:""}</div>`;
+}
+function inp(id,val,attrs){ return `<input id="${id}" value="${esc(val==null?"":val)}" ${attrs||""}>`; }
+const val=id=>{ const e=document.getElementById(id); return e?e.value.trim():""; };
+const numOrNull=id=>{ const v=val(id); return v===""?null:+v; };
+
+/* ---- 種龜表單 ---- */
+function editTurtle(id){
+  const t=id?turtleById(id):null;
+  const body=
+    fld("名稱 *",inp("f_name",t?t.name:"",'placeholder="例：虎茜"'))+
+    fld("性別",segHTML("f_sex",[{v:"F",l:"♀ 母"},{v:"M",l:"♂ 公"},{v:"U",l:"未知"}],t?t.sex:"F"))+
+    fld("出生年",inp("f_birth",t?t.birthYear:"",'type="number" inputmode="numeric" placeholder="例：2018"'))+
+    photoHTML(t&&t.photo)+
+    fld("備註",`<textarea id="f_notes" placeholder="品系、來源、特徵⋯">${esc(t?t.notes:"")}</textarea>`)+
+    (t?relatedClutchesHTML(t)+`<div class="btn-row" style="margin-top:18px"><button class="btn danger" onclick="App.deleteTurtle('${t.id}')">刪除這隻種龜</button></div>`:"");
+  openSheet(t?"編輯種龜":"新增種龜",body,()=>{
+    const name=val("f_name");
+    if(!name){ toast("請填名稱"); return false; }
+    const data={
+      name, sex:segVal("f_sex")||"U",
+      birthYear:val("f_birth"), notes:val("f_notes"),
+    };
+    mutate(()=>{
+      if(t){
+        Object.assign(t,data);
+        if(pendingPhoto!==undefined) t.photo=pendingPhoto;
+      }else{
+        S.turtles.push({id:uid(),photo:pendingPhoto||null,...data});
+      }
+    });
+    toast(t?"已更新":"已新增種龜 "+name);
+  });
+}
+function relatedClutchesHTML(t){
+  const list=S.clutches.filter(c=>c.femaleId===t.id||c.maleId===t.id).sort((a,b)=>(a.layDate||"")<(b.layDate||"")?1:-1);
+  if(!list.length)return"";
+  return `<div class="section-label">繁殖紀錄</div>`+list.map(c=>
+    `<div class="card" style="box-shadow:none"><div class="card-sub">${fmtD(c.layDate,true)} ・ ${esc(pairLabel(c))} ・ 下 ${esc(c.eggCount)} 中 ${c.fertileCount==null?"？":esc(c.fertileCount)}${c.hatchDate?` ・ ${fmtD(c.hatchDate)} 孵化`:""}</div></div>`
+  ).join("");
+}
+async function deleteTurtle(id){
+  const t=turtleById(id);
+  if(!(await confirmBox(`確定刪除「${t.name}」？相關繁殖紀錄會保留，但配對名稱會顯示為（已刪除）。`)))return;
+  closeSheet();
+  mutate(()=>{ S.turtles=S.turtles.filter(x=>x.id!==id); });
+  toast("已刪除");
+}
+
+/* ---- 繁殖紀錄表單 ---- */
+function turtleOptions(sexNot,selected,allowNone,noneLabel){
+  const list=S.turtles.filter(t=>t.sex!==sexNot);
+  let o=allowNone?`<option value="">${noneLabel}</option>`:"";
+  o+=list.map(t=>`<option value="${t.id}" ${t.id===selected?"selected":""}>${esc(t.name)}${t.sex==="F"?" ♀":t.sex==="M"?" ♂":""}</option>`).join("");
+  return o;
+}
+function editClutch(id){
+  const c=id?clutchById(id):null;
+  if(!S.turtles.length){ toast("請先到「種龜」新增龜隻"); return; }
+  const body=
+    `<div class="field-row">`+
+    fld("母龜 *",`<select id="f_female"><option value="">選擇母龜</option>${turtleOptions("M",c&&c.femaleId,false)}</select>`)+
+    fld("公龜",`<select id="f_male">${turtleOptions("F",c&&c.maleId,true,"不明／未指定")}</select>`)+
+    `</div>`+
+    fld("下蛋日期 *",inp("f_lay",c?c.layDate:todayStr(),'type="date"'),"分次下蛋可在備註補充日期範圍")+
+    `<div class="field-row">`+
+    fld("下蛋顆數 *",inp("f_eggs",c?c.eggCount:"",'type="number" inputmode="numeric" min="0" placeholder="下幾顆"'))+
+    fld("受精顆數（中）",inp("f_fert",c&&c.fertileCount!=null?c.fertileCount:"",'type="number" inputmode="numeric" min="0" placeholder="空白＝待照蛋"'))+
+    `</div>`+
+    `<div class="field-row">`+
+    fld("孵化溫度 °C",inp("f_temp",c?c.incubTemp:"",'type="number" inputmode="decimal" step="0.1" placeholder="例：29.4"'))+
+    fld("孵化日期",inp("f_hatch",c?c.hatchDate:"",'type="date"'),"空白＝還在孵")+
+    `</div>`+
+    fld("備註",`<textarea id="f_cnotes" placeholder="例：4/4–4/12 分次下">${esc(c?c.notes:"")}</textarea>`)+
+    (c?`<div class="btn-row" style="margin-top:18px">
+      <button class="btn ghost" onclick="App.addHatchlingFromClutch('${c.id}')">＋ 從這窩新增龜苗</button>
+      <button class="btn danger" onclick="App.deleteClutch('${c.id}')">刪除紀錄</button></div>`:"");
+  openSheet(c?"編輯繁殖紀錄":"新增繁殖紀錄",body,()=>{
+    const femaleId=val("f_female");
+    if(!femaleId){ toast("請選擇母龜"); return false; }
+    if(val("f_eggs")===""){ toast("請填下蛋顆數"); return false; }
+    const data={
+      femaleId, maleId:val("f_male")||null,
+      layDate:val("f_lay")||null,
+      eggCount:+val("f_eggs"),
+      fertileCount:numOrNull("f_fert"),
+      incubTemp:val("f_temp"),
+      hatchDate:val("f_hatch")||null,
+      notes:val("f_cnotes"),
+    };
+    if(data.fertileCount!=null&&data.fertileCount>data.eggCount){ toast("「中」不能大於下蛋顆數"); return false; }
+    mutate(()=>{
+      if(c)Object.assign(c,data);
+      else S.clutches.push({id:uid(),...data});
+    });
+    toast(c?"已更新":"已新增繁殖紀錄");
+  });
+}
+async function deleteClutch(id){
+  if(!(await confirmBox("確定刪除這筆繁殖紀錄？這窩底下的龜苗會保留為「未指定蛋窩」。")))return;
+  closeSheet();
+  mutate(()=>{ S.clutches=S.clutches.filter(x=>x.id!==id); });
+  toast("已刪除");
+}
+function addHatchlingFromClutch(clutchId){
+  closeSheet();
+  editHatchling(null,clutchId);
+}
+
+/* ---- 龜苗表單 ---- */
+function clutchOptions(selected){
+  const list=[...S.clutches].sort((a,b)=>(a.layDate||"")<(b.layDate||"")?1:-1);
+  return `<option value="">未指定</option>`+list.map(c=>
+    `<option value="${c.id}" ${c.id===selected?"selected":""}>${esc(tName(c.femaleId))} ${fmtD(c.layDate,true)} 下蛋</option>`).join("");
+}
+function growthListHTML(h){
+  const g=(h.growth||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  let html=`<div class="section-label">成長紀錄（體重）</div>`;
+  if(g.length>=2) html+=sparkSVG(g);
+  if(g.length){
+    html+=g.map((e,i)=>`<div class="growth-item">
+      <span class="d">${fmtD(e.date,true)}</span><span class="w">${esc(e.weight)} g</span>
+      <span class="n">${esc(e.note||"")}</span>
+      <button onclick="App.delGrowth('${h.id}',${i})" aria-label="刪除">✕</button>
+    </div>`).join("");
+  }else{
+    html+=`<div class="card-sub">還沒有體重紀錄，在下方新增第一筆。</div>`;
+  }
+  html+=`<div class="growth-add">
+    <input class="gi-d" type="date" id="g_date" value="${todayStr()}">
+    <input class="gi-w" type="number" inputmode="decimal" id="g_w" placeholder="克">
+    <input class="gi-n" id="g_note" placeholder="備註">
+    <button class="btn small" type="button" onclick="App.addGrowth('${h.id}')">加入</button>
+  </div>`;
+  return `<div id="growthBox">${html}</div>`;
+}
+function sparkSVG(g){
+  const W=320,H=60,P=6;
+  const ws=g.map(e=>+e.weight||0);
+  const mn=Math.min(...ws),mx=Math.max(...ws);
+  const t0=Date.parse(g[0].date),t1=Date.parse(g[g.length-1].date)||t0+1;
+  const X=e=>P+(W-2*P)*((Date.parse(e.date)-t0)/Math.max(1,t1-t0));
+  const Y=e=>mx===mn?H/2:P+(H-2*P)*(1-((+e.weight||0)-mn)/(mx-mn));
+  const pts=g.map(e=>`${X(e).toFixed(1)},${Y(e).toFixed(1)}`).join(" ");
+  const last=g[g.length-1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <polyline points="${pts}" fill="none" stroke="var(--moss)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(last).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="3.5" fill="var(--moss)"/>
+  </svg>`;
+}
+function editHatchling(id,presetClutch){
+  const h=id?S.hatchlings.find(x=>x.id===id):null;
+  const saleHidden=(h?h.status:"raising")!=="sold";
+  const body=
+    fld("名稱 *",inp("f_hname",h?h.name:"",'placeholder="例：老大"'))+
+    fld("所屬蛋窩",`<select id="f_clutch">${clutchOptions(h?h.clutchId:presetClutch)}</select>`)+
+    `<div class="field-row">`+
+    fld("孵出日",inp("f_hatchd",h?h.hatchDate:todayStr(),'type="date"'))+
+    fld("睡醒日",inp("f_wake",h?h.wakeDate:"",'type="date"'))+
+    `</div>`+
+    fld("開食日（吃飼料）",inp("f_feed",h?h.firstFeedDate:"",'type="date"'))+
+    fld("狀態",segHTML("f_status",[{v:"raising",l:"飼養中"},{v:"sold",l:"已售出"},{v:"dead",l:"已折損"}],h?h.status:"raising"))+
+    `<div class="sale-box" id="saleBox" style="${saleHidden?"display:none":""}">
+      <div class="field-row">`+
+      fld("售價 NT$",inp("f_price",h?h.salePrice:"",'type="number" inputmode="numeric" placeholder="例：15000"'))+
+      fld("售出日期",inp("f_saled",h?h.saleDate:"",'type="date"'))+
+      `</div>`+
+      fld("買家／通路",inp("f_buyer",h?h.saleBuyer:"",'placeholder="例：蝦皮、王先生"'))+
+    `</div>`+
+    photoHTML(h&&h.photo)+
+    fld("備註",`<textarea id="f_hnotes">${esc(h?h.notes:"")}</textarea>`)+
+    (h?growthListHTML(h):`<div class="hint" style="margin-top:4px">儲存後可新增體重成長紀錄。</div>`)+
+    (h?`<div class="btn-row" style="margin-top:18px"><button class="btn danger" onclick="App.deleteHatchling('${h.id}')">刪除這隻龜苗</button></div>`:"");
+  openSheet(h?"編輯龜苗":"新增龜苗",body,()=>{
+    const name=val("f_hname");
+    if(!name){ toast("請填名稱"); return false; }
+    const data={
+      name, clutchId:val("f_clutch")||null,
+      hatchDate:val("f_hatchd")||null, wakeDate:val("f_wake")||null, firstFeedDate:val("f_feed")||null,
+      status:segVal("f_status")||"raising",
+      salePrice:val("f_price"), saleDate:val("f_saled")||null, saleBuyer:val("f_buyer"),
+      notes:val("f_hnotes"),
+    };
+    mutate(()=>{
+      if(h){
+        Object.assign(h,data);
+        if(pendingPhoto!==undefined)h.photo=pendingPhoto;
+      }else{
+        S.hatchlings.push({id:uid(),photo:pendingPhoto||null,growth:[],...data});
+      }
+    });
+    toast(h?"已更新":"已新增龜苗 "+name);
+  });
+  /* 狀態切到已售出時展開售出欄位 */
+  document.querySelectorAll("#f_status button").forEach(b=>{
+    b.addEventListener("click",()=>{ $("#saleBox").style.display=segVal("f_status")==="sold"?"":"none"; });
+  });
+}
+function addGrowth(hid){
+  const h=S.hatchlings.find(x=>x.id===hid); if(!h)return;
+  const d=val("g_date"),w=val("g_w");
+  if(!d||w===""){ toast("請填日期與體重"); return; }
+  if(!h.growth)h.growth=[];
+  h.growth.push({date:d,weight:+w,note:val("g_note")});
+  save();
+  $("#growthBox").outerHTML=growthListHTML(h);
+  toast("已加入體重紀錄");
+}
+function delGrowth(hid,idx){
+  const h=S.hatchlings.find(x=>x.id===hid); if(!h)return;
+  const g=(h.growth||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const entry=g[idx];
+  h.growth=h.growth.filter(e=>e!==entry);
+  save();
+  $("#growthBox").outerHTML=growthListHTML(h);
+}
+async function deleteHatchling(id){
+  const h=S.hatchlings.find(x=>x.id===id);
+  if(!(await confirmBox(`確定刪除「${h.name}」的所有紀錄？`)))return;
+  closeSheet();
+  mutate(()=>{ S.hatchlings=S.hatchlings.filter(x=>x.id!==id); });
+  toast("已刪除");
+}
+
+/* ================= 匯出 / 匯入 ================= */
+async function exportData(){
+  const payload=JSON.stringify({app:"boxturtle-ledger",version:1,exportedAt:new Date().toISOString(),
+    turtles:S.turtles,clutches:S.clutches,hatchlings:S.hatchlings},null,1);
+  const fname=`箱龜手帳備份_${todayStr()}.json`;
+  const blob=new Blob([payload],{type:"application/json"});
+  let ok=false;
+  /* iOS：優先用分享（可存到「檔案」或傳 LINE 給自己） */
+  if(navigator.share&&navigator.canShare){
+    try{
+      const file=new File([blob],fname,{type:"application/json"});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:"箱龜手帳備份"});
+        ok=true;
+      }
+    }catch(e){ if(e&&e.name==="AbortError")return; }
+  }
+  if(!ok){
+    try{
+      const a=document.createElement("a");
+      a.href=URL.createObjectURL(blob);
+      a.download=fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      ok=true;
+    }catch(e){ console.error(e); }
+  }
+  if(ok){
+    mutate(()=>{ S.settings.lastExport=new Date().toISOString(); });
+    toast("已匯出備份");
+  }else toast("匯出失敗，請重試");
+}
+function importData(){
+  const input=document.createElement("input");
+  input.type="file"; input.accept=".json,application/json";
+  input.onchange=async()=>{
+    const f=input.files[0]; if(!f)return;
+    try{
+      const data=JSON.parse(await f.text());
+      if(!Array.isArray(data.turtles)||!Array.isArray(data.clutches)||!Array.isArray(data.hatchlings))throw 0;
+      if(!(await confirmBox(`要用備份檔（${data.turtles.length} 隻種龜、${data.clutches.length} 筆繁殖、${data.hatchlings.length} 隻苗）覆蓋目前的資料嗎？`,"匯入")))return;
+      mutate(()=>{
+        S.turtles=data.turtles; S.clutches=data.clutches; S.hatchlings=data.hatchlings;
+        S.settings.sampleLoaded=false;
+      });
+      toast("已匯入備份");
+    }catch(e){ toast("檔案格式不正確"); }
+  };
+  input.click();
+}
+
+/* ================= 範例資料（依你的記事本） ================= */
+function loadSample(){
+  const T=(name,sex)=>({id:uid(),name,sex,birthYear:"",photo:null,notes:""});
+  const 虎茜=T("虎茜","F"),虎噴=T("虎噴","M"),閃電俠=T("閃電俠","M"),星點=T("星點","F"),鳳凰=T("鳳凰","F"),黃蓋=T("黃蓋","M");
+  const C=(f,m,lay,e,fe,temp,hatch,notes)=>({id:uid(),femaleId:f.id,maleId:m?m.id:null,layDate:lay,eggCount:e,fertileCount:fe,incubTemp:temp||"",hatchDate:hatch||null,notes:notes||""});
+  const c1=C(虎茜,虎噴,"2025-10-06",3,3,"29.4","2025-11-26","顆數依三隻苗回推，請修正");
+  const c2=C(星點,null,"2026-04-04",4,4,"","2026-05-27","4/4–4/12 分次下");
+  const c3=C(星點,null,"2026-05-30",3,1,"","2026-07-05","");
+  const c4=C(虎茜,閃電俠,"2026-04-21",3,1,"","2026-06-10","");
+  const c5=C(鳳凰,黃蓋,"2026-05-08",7,1,"","2026-07-02","");
+  const c6=C(鳳凰,黃蓋,"2026-06-19",4,null,"",null,"");
+  const c7=C(鳳凰,黃蓋,"2026-07-02",4,null,"",null,"");
+  const H=(name,cl,hd,wd,fd)=>({id:uid(),name,clutchId:cl.id,hatchDate:hd,wakeDate:wd||null,firstFeedDate:fd||null,status:"raising",salePrice:"",saleDate:null,saleBuyer:"",notes:"",photo:null,growth:[]});
+  mutate(()=>{
+    S.turtles.push(虎茜,虎噴,閃電俠,星點,鳳凰,黃蓋);
+    S.clutches.push(c1,c2,c3,c4,c5,c6,c7);
+    S.hatchlings.push(
+      H("老大",c1,"2025-11-26","2025-12-10","2025-12-14"),
+      H("老二",c1,"2025-11-26","2025-12-10","2025-12-14"),
+      H("老三",c1,"2025-11-28","2025-12-11",null),
+    );
+    S.settings.sampleLoaded=true;
+  });
+  toast("已載入範例，名稱配對可自行修改");
+}
+async function clearSample(){
+  if(!(await confirmBox("清除所有資料（包含你後來新增的紀錄）？建議先匯出備份。","清除")))return;
+  mutate(()=>{ S=blankState(); });
+  toast("已清除");
+}
+
+/* ================= App 介面 ================= */
+window.App={
+  go(t){ tab=t; render(); window.scrollTo(0,0); },
+  segPick(id,btn){ document.querySelectorAll(`#${id} button`).forEach(b=>b.classList.remove("on")); btn.classList.add("on"); },
+  async photoPicked(input){
+    const f=input.files[0]; if(!f)return;
+    try{
+      pendingPhoto=await compressImage(f);
+      $("#photoPrev").innerHTML=`<img src="${pendingPhoto}" alt="照片">`;
+    }catch(e){ toast("照片處理失敗"); }
+    input.value="";
+  },
+  removePhoto(){ pendingPhoto=null; $("#photoPrev").innerHTML=`<div class="ph">尚無照片</div>`; },
+  closeSheet,editTurtle,deleteTurtle,editClutch,deleteClutch,addHatchlingFromClutch,
+  editHatchling,deleteHatchling,addGrowth,delGrowth,
+  exportData,importData,loadSample,clearSample,
+};
+
+/* ================= boot ================= */
+(async()=>{
+  await loadState();
+  try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  render();
+})();
+</script>
